@@ -1,0 +1,113 @@
+---
+import { getCollection } from "astro:content";
+import BaseLayout from "../layouts/BaseLayout.astro";
+
+const projects = (await getCollection("projects")).sort(
+  (a, b) => Number(b.data.featured) - Number(a.data.featured),
+);
+const basePath = import.meta.env.BASE_URL.replace(/\/$/, "");
+---
+
+<BaseLayout
+  title="Home"
+  description="Edgar Flores is a Biomedical Informatics undergraduate at CUNY New York City College of Technology, interested in predictive modeling and health data."
+>
+  <section class="hero" aria-labelledby="intro-title">
+    <h1 id="intro-title">Health data,<br /><span>thoughtfully analyzed.</span></h1>
+    <p class="hero-copy">
+      I’m <strong>Edgar Flores</strong>, a Biomedical Informatics undergraduate at CUNY New York
+      City College of Technology.
+    </p>
+    <div class="hero-actions">
+      <a class="button button-primary" href="#projects">Explore my work <span aria-hidden="true">↓</span></a>
+      <a class="button button-secondary" href={`${basePath}/cv.pdf`} download>Download CV <span aria-hidden="true">↗</span></a>
+    </div>
+    <div class="hero-meta" aria-label="Areas of interest">
+      <span>Python</span>
+      <span>Predictive modeling</span>
+      <span>Biostatistics</span>
+      <span>Health data</span>
+    </div>
+  </section>
+
+  <section class="section projects-section" id="projects" aria-labelledby="projects-title">
+    <div class="section-heading">
+      <div>
+        <p class="eyebrow">Selected work</p>
+        <h2 id="projects-title">Projects<span class="accent">.</span></h2>
+      </div>
+      <p class="section-note">Research modeling and systems work, with methods and outcomes.</p>
+    </div>
+    <div class="project-grid">
+      {projects.map((project, index) => (
+        <article class="project-card">
+          <div class="card-topline">
+            <span class="card-index">0{index + 1}</span>
+            {project.data.repository && (
+              <a class="external-link" href={project.data.repository} target="_blank" rel="noreferrer">
+                GitHub <span aria-hidden="true">↗</span>
+              </a>
+            )}
+          </div>
+          <h3>{project.data.title}</h3>
+          <p class="project-summary">{project.data.summary}</p>
+          <ul class="tag-list" aria-label="Technologies">
+            {project.data.technologies.map((technology) => <li>{technology}</li>)}
+          </ul>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <section class="section about-section" id="about" aria-labelledby="about-title">
+    <div class="section-heading">
+      <div>
+        <p class="eyebrow">A little about me</p>
+        <h2 id="about-title">Biology, data &amp; software<span class="accent">.</span></h2>
+      </div>
+    </div>
+    <div class="about-content">
+      <div class="about-copy">
+        <p>
+          I’m pursuing a B.S. in Biomedical Informatics with a minor in Art History &amp; Visual
+          Culture.
+        </p>
+        <div class="education-panel">
+          <p class="eyebrow">Education · 2022–present</p>
+          <h3>CUNY New York City College of Technology</h3>
+          <p>B.S. Biomedical Informatics<br />Minor in Art History &amp; Visual Culture</p>
+          <span class="education-location">Brooklyn, New York</span>
+        </div>
+      </div>
+      <div class="skills-panel">
+        <p class="eyebrow">Selected tools &amp; methods</p>
+        <ul class="skills-list">
+          <li>Python</li>
+          <li>SQL</li>
+          <li>pandas &amp; NumPy</li>
+          <li>scikit-learn</li>
+          <li>Matplotlib</li>
+          <li>Java</li>
+          <li>Git</li>
+          <li>Google Colab</li>
+          <li>Linux</li>
+          <li>Docker</li>
+          <li>HTML, CSS &amp; JavaScript</li>
+          <li>English &amp; Spanish</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="contact-section" id="contact" aria-labelledby="contact-title">
+    <div>
+      <p class="eyebrow">Have a good question or opportunity?</p>
+      <h2 id="contact-title">Let’s talk about<br /><span>health data.</span></h2>
+    </div>
+    <div class="contact-links" aria-label="Contact and profiles">
+      <a href="mailto:edgar.floreslarios35@login.cuny.edu">Email <span aria-hidden="true">↗</span></a>
+      <a href="https://www.linkedin.com/in/edgar-flores-larios/" target="_blank" rel="noreferrer">LinkedIn <span aria-hidden="true">↗</span></a>
+      <a href="https://github.com/MyNameIsDylan" target="_blank" rel="noreferrer">GitHub <span aria-hidden="true">↗</span></a>
+    </div>
+  </section>
+</BaseLayout>

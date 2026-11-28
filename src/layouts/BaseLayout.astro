@@ -1,5 +1,9 @@
 ---
 import "../styles/global.css";
+import "@fontsource-variable/inter";
+import "@fontsource-variable/jetbrains-mono";
+import Icon from "../components/Icon.astro";
+import { site } from "../data/site";
 
 interface Props {
   title: string;
@@ -7,44 +11,90 @@ interface Props {
 }
 
 const { title, description } = Astro.props;
-const pageTitle = title === "Home" ? "Edgar Flores — Biomedical Informatics" : `${title} — Edgar Flores`;
+const pageTitle =
+  title === "Home" ? `${site.name} — Biomedical Informatics` : `${title} — ${site.name}`;
 const basePath = import.meta.env.BASE_URL.replace(/\/$/, "");
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={description} />
-    <meta name="theme-color" content="#242423" />
+    <meta name="theme-color" content="#0A0A0A" />
     <title>{pageTitle}</title>
+    <script is:inline>
+      const savedTheme = localStorage.getItem("edgar-portfolio-theme");
+      const theme = savedTheme === "light" ? "light" : "dark";
+      document.documentElement.dataset.theme = theme;
+      const themeColor = document.querySelector('meta[name="theme-color"]');
+      if (themeColor instanceof HTMLMetaElement) {
+        themeColor.content = theme === "light" ? "#FAFAF9" : "#0A0A0A";
+      }
+    </script>
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
     <div class="site-shell">
       <header class="site-header">
-        <a class="wordmark" href={`${basePath}/`}>Edgar Flores</a>
+        <a class="wordmark" href={`${basePath}/`}>{site.name}</a>
         <div class="header-tools">
           <nav aria-label="Main navigation">
             <a href={`${basePath}/#projects`}>Projects</a>
             <a href={`${basePath}/#about`}>About</a>
+            <a href={`${basePath}/#certifications`}>Certifications</a>
             <a href={`${basePath}/#contact`}>Contact</a>
           </nav>
-          <label class="theme-toggle">
-            <input id="theme-toggle" type="checkbox" role="switch" aria-label="Light mode" />
-            <span class="theme-toggle-control" aria-hidden="true"></span>
-            <span>Light</span>
-          </label>
+          <button
+            class="theme-toggle"
+            type="button"
+            data-theme-toggle
+            aria-label="Switch to light mode"
+            aria-pressed="false"
+          >
+            <svg class="theme-icon theme-icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="4" />
+              <path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42" />
+            </svg>
+            <svg class="theme-icon theme-icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M20.2 15.1A8.5 8.5 0 0 1 8.9 3.8 8.5 8.5 0 1 0 20.2 15.1Z" />
+            </svg>
+          </button>
         </div>
       </header>
       <main id="main">
         <slot />
       </main>
       <footer class="site-footer">
-        <span>Biomedical informatics · Built with Astro</span>
-        <a href="#main">Back to top ↑</a>
+        <span>{site.name} · Built with Astro</span>
+        <a href="#main">Back to top <Icon name="arrow-up" /></a>
       </footer>
     </div>
+    <script is:inline>
+      const themeToggle = document.querySelector("[data-theme-toggle]");
+
+      if (!(themeToggle instanceof HTMLButtonElement)) {
+        throw new Error("Theme toggle button was not found.");
+      }
+
+      const updateThemeToggle = () => {
+        const isLight = document.documentElement.dataset.theme === "light";
+        themeToggle.setAttribute("aria-label", isLight ? "Switch to dark mode" : "Switch to light mode");
+        themeToggle.setAttribute("aria-pressed", String(isLight));
+        const themeColor = document.querySelector('meta[name="theme-color"]');
+        if (themeColor instanceof HTMLMetaElement) {
+          themeColor.content = isLight ? "#FAFAF9" : "#0A0A0A";
+        }
+      };
+
+      updateThemeToggle();
+      themeToggle.addEventListener("click", () => {
+        const nextTheme = document.documentElement.dataset.theme === "light" ? "dark" : "light";
+        document.documentElement.dataset.theme = nextTheme;
+        localStorage.setItem("edgar-portfolio-theme", nextTheme);
+        updateThemeToggle();
+      });
+    </script>
   </body>
 </html>

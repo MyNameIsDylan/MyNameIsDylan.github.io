@@ -1,4 +1,5 @@
 ---
+category: "Biomedical ML"
 title: "Predictive Modeling for Cancer Risk Levels"
 summary: "Explored cancer risk-level prediction from lifestyle-factor categories, from dataset research and cleaning through Random Forest modeling and visualization."
 technologies:
@@ -26,4 +27,4 @@ Python, scikit-learn, pandas, NumPy, Matplotlib, Google Colab, and Git.
 
 ## Outcomes
 
-The project produced a Random Forest model for predicting risk levels from categorical lifestyle factors and visualizations of influential factors. The CV does not list model performance metrics, so none are claimed here.
+The project produced a Random Forest model for predicting risk levels from categorical lifestyle factors, along with visualizations of factors associated with the predictions.

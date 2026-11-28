@@ -1,113 +1,171 @@
 ---
 import { getCollection } from "astro:content";
 import BaseLayout from "../layouts/BaseLayout.astro";
+import Icon from "../components/Icon.astro";
+import { site } from "../data/site";
 
 const projects = (await getCollection("projects")).sort(
   (a, b) => Number(b.data.featured) - Number(a.data.featured),
 );
 const basePath = import.meta.env.BASE_URL.replace(/\/$/, "");
+const profileLinks = [
+  { label: "GitHub", href: site.links.github, icon: "github" as const },
+  { label: "ORCID", href: site.links.orcid, icon: "orcid" as const },
+  { label: "LinkedIn", href: site.links.linkedin, icon: "linkedin" as const },
+  { label: "Email", href: `mailto:${site.links.email}`, icon: "email" as const },
+];
+const contactChannels = [
+  { label: "Email", href: `mailto:${site.links.email}`, action: site.contact.actions.email },
+  { label: "LinkedIn", href: site.links.linkedin, action: site.contact.actions.linkedin },
+  { label: "GitHub", href: site.links.github, action: site.contact.actions.github },
+  {
+    label: "ORCID",
+    href: site.links.orcid,
+    action: site.links.orcid ? site.contact.actions.orcid : null,
+  },
+];
 ---
 
 <BaseLayout
   title="Home"
-  description="Edgar Flores is a Biomedical Informatics undergraduate at CUNY New York City College of Technology, interested in predictive modeling and health data."
+  description={site.description}
 >
   <section class="hero" aria-labelledby="intro-title">
-    <h1 id="intro-title">Health data,<br /><span>thoughtfully analyzed.</span></h1>
-    <p class="hero-copy">
-      I’m <strong>Edgar Flores</strong>, a Biomedical Informatics undergraduate at CUNY New York
-      City College of Technology.
-    </p>
+    <p class="status-pill"><span class="status-dot" aria-hidden="true"></span>{site.hero.status}</p>
+    <h1 id="intro-title">{site.name}</h1>
+    <p class="hero-kicker">{site.hero.title}</p>
+    <p class="hero-copy">{site.hero.summary}</p>
     <div class="hero-actions">
-      <a class="button button-primary" href="#projects">Explore my work <span aria-hidden="true">↓</span></a>
-      <a class="button button-secondary" href={`${basePath}/cv.pdf`} download>Download CV <span aria-hidden="true">↗</span></a>
+      <a class="button button-primary" href="#projects">Explore Projects <Icon name="arrow-right" /></a>
+      <a class="button button-secondary" href={`${basePath}/cv.pdf`} download>Download CV <Icon name="arrow-up-right" /></a>
     </div>
-    <div class="hero-meta" aria-label="Areas of interest">
-      <span>Python</span>
-      <span>Predictive modeling</span>
-      <span>Biostatistics</span>
-      <span>Health data</span>
-    </div>
+    <nav class="social-bar" aria-label="Profile and contact links">
+      {profileLinks.map((link) => (
+        link.href ? (
+          <a
+            href={link.href}
+            target={link.label === "Email" ? undefined : "_blank"}
+            rel={link.label === "Email" ? undefined : "noreferrer"}
+            aria-label={link.label}
+            title={link.label}
+          >
+            <Icon name={link.icon} />
+          </a>
+        ) : (
+          <span
+            class="social-unavailable"
+            aria-label={link.label}
+            aria-disabled="true"
+            title={link.label}
+          >
+            <Icon name={link.icon} />
+          </span>
+        )
+      ))}
+    </nav>
   </section>
 
   <section class="section projects-section" id="projects" aria-labelledby="projects-title">
     <div class="section-heading">
       <div>
-        <p class="eyebrow">Selected work</p>
-        <h2 id="projects-title">Projects<span class="accent">.</span></h2>
+        <p class="eyebrow">Selected Work</p>
+        <h2 id="projects-title">Projects</h2>
       </div>
-      <p class="section-note">Research modeling and systems work, with methods and outcomes.</p>
     </div>
     <div class="project-grid">
-      {projects.map((project, index) => (
+      {projects.map((project) => (
         <article class="project-card">
-          <div class="card-topline">
-            <span class="card-index">0{index + 1}</span>
-            {project.data.repository && (
-              <a class="external-link" href={project.data.repository} target="_blank" rel="noreferrer">
-                GitHub <span aria-hidden="true">↗</span>
-              </a>
-            )}
-          </div>
+          <p class="eyebrow project-category">{project.data.category}</p>
           <h3>{project.data.title}</h3>
           <p class="project-summary">{project.data.summary}</p>
           <ul class="tag-list" aria-label="Technologies">
             {project.data.technologies.map((technology) => <li>{technology}</li>)}
           </ul>
+          <div class="project-card-footer">
+            {project.data.repository && (
+              <a href={project.data.repository} target="_blank" rel="noreferrer">
+                GitHub <Icon name="arrow-up-right" />
+              </a>
+            )}
+            <a href={`${basePath}/projects/${project.id}/`}>
+              Read Case Study <Icon name="arrow-right" />
+            </a>
+          </div>
         </article>
       ))}
     </div>
   </section>
 
   <section class="section about-section" id="about" aria-labelledby="about-title">
-    <div class="section-heading">
-      <div>
-        <p class="eyebrow">A little about me</p>
-        <h2 id="about-title">Biology, data &amp; software<span class="accent">.</span></h2>
-      </div>
-    </div>
+    <p class="eyebrow">About</p>
     <div class="about-content">
       <div class="about-copy">
-        <p>
-          I’m pursuing a B.S. in Biomedical Informatics with a minor in Art History &amp; Visual
-          Culture.
-        </p>
-        <div class="education-panel">
-          <p class="eyebrow">Education · 2022–present</p>
-          <h3>CUNY New York City College of Technology</h3>
-          <p>B.S. Biomedical Informatics<br />Minor in Art History &amp; Visual Culture</p>
-          <span class="education-location">Brooklyn, New York</span>
+        <h2 id="about-title">{site.about.heading}</h2>
+        {site.about.paragraphs.map((paragraph) => <p>{paragraph}</p>)}
+      </div>
+      <aside class="education-panel" aria-labelledby="education-title">
+        <p class="eyebrow">Education</p>
+        <h3 id="education-title">{site.education.institution}</h3>
+        <p class="education-location">{site.education.location} · {site.education.dates}</p>
+        <div class="education-details">
+          <div class="education-item">
+            <p class="eyebrow">Degree</p>
+            <p class="education-value">{site.education.degree}</p>
+          </div>
+          <div class="education-item">
+            <p class="eyebrow">Secondary Focus</p>
+            <p class="education-value">{site.education.secondaryFocus}</p>
+          </div>
+          <div class="education-item">
+            <p class="eyebrow">Relevant Coursework</p>
+            <p class="education-value">{site.education.coursework.join(", ")}</p>
+          </div>
         </div>
-      </div>
-      <div class="skills-panel">
-        <p class="eyebrow">Selected tools &amp; methods</p>
-        <ul class="skills-list">
-          <li>Python</li>
-          <li>SQL</li>
-          <li>pandas &amp; NumPy</li>
-          <li>scikit-learn</li>
-          <li>Matplotlib</li>
-          <li>Java</li>
-          <li>Git</li>
-          <li>Google Colab</li>
-          <li>Linux</li>
-          <li>Docker</li>
-          <li>HTML, CSS &amp; JavaScript</li>
-          <li>English &amp; Spanish</li>
-        </ul>
-      </div>
+      </aside>
     </div>
   </section>
 
-  <section class="contact-section" id="contact" aria-labelledby="contact-title">
-    <div>
-      <p class="eyebrow">Have a good question or opportunity?</p>
-      <h2 id="contact-title">Let’s talk about<br /><span>health data.</span></h2>
+  <section class="section certifications-section" id="certifications" aria-labelledby="certifications-title">
+    <div class="section-heading">
+      <div>
+        <p class="eyebrow">Certifications &amp; Training</p>
+        <h2 id="certifications-title">Certifications</h2>
+      </div>
     </div>
+    <div class="certification-list">
+      {site.certifications.map((certification) => (
+        <article class="certification-row">
+          <div class="certification-main">
+            <h3>{certification.title}</h3>
+            <p>{certification.relevance}</p>
+          </div>
+          <p class="certification-issuer">{certification.issuer} · {certification.year}</p>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <section class="section contact-section" id="contact" aria-labelledby="contact-title">
+    <p class="eyebrow">{site.contact.eyebrow}</p>
+    <h2 id="contact-title">{site.contact.heading}</h2>
+    <p class="contact-intro">{site.contact.summary}</p>
     <div class="contact-links" aria-label="Contact and profiles">
-      <a href="mailto:edgar.floreslarios35@login.cuny.edu">Email <span aria-hidden="true">↗</span></a>
-      <a href="https://www.linkedin.com/in/edgar-flores-larios/" target="_blank" rel="noreferrer">LinkedIn <span aria-hidden="true">↗</span></a>
-      <a href="https://github.com/MyNameIsDylan" target="_blank" rel="noreferrer">GitHub <span aria-hidden="true">↗</span></a>
+      {contactChannels.map((channel) => (
+        channel.href ? (
+          <a
+            class="contact-row"
+            href={channel.href}
+            target={channel.label === "Email" ? undefined : "_blank"}
+            rel={channel.label === "Email" ? undefined : "noreferrer"}
+          >
+            <span>{channel.label}</span><span class="contact-value">{channel.action}</span><Icon name="arrow-up-right" />
+          </a>
+        ) : (
+          <div class="contact-row contact-row-unavailable" role="group" aria-label={channel.label}>
+            <span>{channel.label}</span><span class="contact-value"></span><Icon name="arrow-up-right" />
+          </div>
+        )
+      ))}
     </div>
   </section>
 </BaseLayout>

@@ -1,4 +1,5 @@
 ---
+category: "Infrastructure"
 title: "Homelab Networking & Infrastructure"
 summary: "Designed and deployed a private home server and network for hosting services, managing storage, and separating local network traffic."
 technologies:
